@@ -57,9 +57,9 @@ struct NotchWidgetView: View {
                 }
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .frame(width: 380, height: 44)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 4)
+        .frame(width: 340, height: 32)
         .background(
             ExpandedNotchShape()
                 .fill(.black)
@@ -86,7 +86,7 @@ struct NotchWidgetView: View {
 /// with the real notch's rounded bottom edges flowing into a wider pill shape
 struct ExpandedNotchShape: Shape {
     func path(in rect: CGRect) -> Path {
-        let cornerRadius: CGFloat = 18
+        let cornerRadius: CGFloat = 12
 
         var path = Path()
 
