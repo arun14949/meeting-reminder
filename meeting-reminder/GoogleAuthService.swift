@@ -6,9 +6,9 @@ final class GoogleAuthService: NSObject {
     var isSignedIn: Bool = false
     private(set) var accessToken: String?
 
-    private let clientID = "YOUR_CLIENT_ID" // User must replace with their Google Cloud OAuth client ID
-    private let clientSecret = "YOUR_CLIENT_SECRET" // User must replace
-    private let redirectURI = "com.inspiredmonster.meeting-reminder:/oauth2callback"
+    private let clientID = "REDACTED_CLIENT_ID"
+    private let clientSecret = "REDACTED_CLIENT_SECRET"
+    private let redirectURI = "http://127.0.0.1"
     private let tokenEndpoint = "https://oauth2.googleapis.com/token"
     private let authEndpoint = "https://accounts.google.com/o/oauth2/v2/auth"
     private let scope = "https://www.googleapis.com/auth/calendar.readonly"
@@ -18,6 +18,7 @@ final class GoogleAuthService: NSObject {
     private let keychainExpiryKey = "google_token_expiry"
 
     private var hasRestoredSession = false
+    private var authSession: ASWebAuthenticationSession?
 
     override init() {
         super.init()
@@ -52,7 +53,7 @@ final class GoogleAuthService: NSObject {
 
         let session = ASWebAuthenticationSession(
             url: components.url!,
-            callbackURLScheme: "com.inspiredmonster.meeting-reminder"
+            callbackURLScheme: "http"
         ) { [weak self] callbackURL, error in
             guard let self, let callbackURL, error == nil else { return }
             guard let code = URLComponents(url: callbackURL, resolvingAgainstBaseURL: false)?
@@ -61,6 +62,7 @@ final class GoogleAuthService: NSObject {
         }
         session.presentationContextProvider = self
         session.prefersEphemeralWebBrowserSession = false
+        self.authSession = session
         session.start()
     }
 
