@@ -59,7 +59,7 @@ struct NotchWidgetView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 2)
-        .frame(width: 340, height: 28)
+        .frame(width: 340, height: 38)
         .background(
             UnevenRoundedRectangle(
                 topLeadingRadius: 0,
