@@ -58,11 +58,16 @@ struct NotchWidgetView: View {
             }
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 4)
-        .frame(width: 340, height: 32)
+        .padding(.vertical, 2)
+        .frame(width: 340, height: 28)
         .background(
-            ExpandedNotchShape()
-                .fill(.black)
+            UnevenRoundedRectangle(
+                topLeadingRadius: 0,
+                bottomLeadingRadius: 12,
+                bottomTrailingRadius: 12,
+                topTrailingRadius: 0
+            )
+            .fill(.black)
         )
     }
 
@@ -82,52 +87,3 @@ struct NotchWidgetView: View {
     }
 }
 
-/// Shape that mimics an expanded notch — wider than the real notch
-/// with the real notch's rounded bottom edges flowing into a wider pill shape
-struct ExpandedNotchShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        let cornerRadius: CGFloat = 12
-
-        var path = Path()
-
-        // Flat top edge (connects to the top of the screen / notch area)
-        path.move(to: CGPoint(x: rect.minX + cornerRadius, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX - cornerRadius, y: rect.minY))
-
-        // Top-right corner curving inward (like notch edges)
-        path.addQuadCurve(
-            to: CGPoint(x: rect.maxX, y: rect.minY + cornerRadius),
-            control: CGPoint(x: rect.maxX, y: rect.minY)
-        )
-
-        // Right edge
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - cornerRadius))
-
-        // Bottom-right rounded corner
-        path.addQuadCurve(
-            to: CGPoint(x: rect.maxX - cornerRadius, y: rect.maxY),
-            control: CGPoint(x: rect.maxX, y: rect.maxY)
-        )
-
-        // Bottom edge
-        path.addLine(to: CGPoint(x: rect.minX + cornerRadius, y: rect.maxY))
-
-        // Bottom-left rounded corner
-        path.addQuadCurve(
-            to: CGPoint(x: rect.minX, y: rect.maxY - cornerRadius),
-            control: CGPoint(x: rect.minX, y: rect.maxY)
-        )
-
-        // Left edge
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + cornerRadius))
-
-        // Top-left corner curving inward
-        path.addQuadCurve(
-            to: CGPoint(x: rect.minX + cornerRadius, y: rect.minY),
-            control: CGPoint(x: rect.minX, y: rect.minY)
-        )
-
-        path.closeSubpath()
-        return path
-    }
-}

@@ -19,6 +19,11 @@ final class AppState {
             SoundManager.playForThreshold(minutes: minutes)
         }
 
+        meetingMonitor.onSecondsTick = { [weak self] _, seconds in
+            guard let self, self.soundEnabled else { return }
+            SoundManager.playForSeconds(seconds: seconds)
+        }
+
         calendarService = calendar
         monitor = meetingMonitor
         meetingMonitor.start()

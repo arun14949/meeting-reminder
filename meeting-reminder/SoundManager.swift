@@ -12,6 +12,17 @@ enum SoundManager {
         }
     }
 
+    static func playForSeconds(seconds: Int) {
+        switch seconds {
+        case 30:
+            playSound(named: "Tink", times: 1)
+        case 1...10:
+            playSound(named: "Pop", times: 1)
+        default:
+            break
+        }
+    }
+
     private static func playSound(named name: String, times: Int) {
         guard let sound = NSSound(named: NSSound.Name(name)) else { return }
         sound.play()

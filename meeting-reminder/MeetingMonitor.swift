@@ -22,6 +22,7 @@ final class MeetingMonitor {
     private var firedThresholds: Set<String> = []
 
     var onThresholdCrossed: ((CalendarEvent, Int) -> Void)?
+    var onSecondsTick: ((CalendarEvent, Int) -> Void)?
 
     init(calendarService: GoogleCalendarService, authService: GoogleAuthService) {
         self.calendarService = calendarService
@@ -93,6 +94,9 @@ final class MeetingMonitor {
             let secs = Int(seconds)
             countdownText = String(format: "0:%02d", secs)
             checkThreshold(event: event, minutes: 1)
+            if secs == 30 || (secs >= 1 && secs <= 10) {
+                onSecondsTick?(event, secs)
+            }
         } else if minutes <= 5 {
             state = .soon(event)
             countdownText = "in \(Int(ceil(minutes))) min"
