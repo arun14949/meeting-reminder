@@ -5,6 +5,7 @@ struct CalendarEvent: Identifiable, Equatable {
     let title: String
     let startTime: Date
     let endTime: Date
+    let meetingLink: URL?
 
     var timeUntilStart: TimeInterval {
         startTime.timeIntervalSinceNow
@@ -26,6 +27,9 @@ struct GoogleEvent: Decodable {
     let end: GoogleEventDateTime?
     let status: String?
     let attendees: [GoogleAttendee]?
+    let hangoutLink: String?
+    let conferenceData: ConferenceData?
+    let location: String?
 
     struct GoogleEventDateTime: Decodable {
         let dateTime: String?
@@ -40,6 +44,15 @@ struct GoogleEvent: Decodable {
         enum CodingKeys: String, CodingKey {
             case email, responseStatus
             case `self` = "self"
+        }
+    }
+
+    struct ConferenceData: Decodable {
+        let entryPoints: [EntryPoint]?
+
+        struct EntryPoint: Decodable {
+            let entryPointType: String?
+            let uri: String?
         }
     }
 
@@ -69,6 +82,15 @@ struct GoogleEvent: Decodable {
         // Skip cancelled events
         if status == "cancelled" { return nil }
 
-        return CalendarEvent(id: id, title: summary, startTime: startDate, endTime: endDate)
+        // Extract meeting link: hangoutLink > conferenceData > location URL
+        let link: URL? = {
+            if let hangoutLink, let url = URL(string: hangoutLink) { return url }
+            if let uri = conferenceData?.entryPoints?.first(where: { $0.entryPointType == "video" })?.uri,
+               let url = URL(string: uri) { return url }
+            if let location, location.hasPrefix("http"), let url = URL(string: location) { return url }
+            return nil
+        }()
+
+        return CalendarEvent(id: id, title: summary, startTime: startDate, endTime: endDate, meetingLink: link)
     }
 }

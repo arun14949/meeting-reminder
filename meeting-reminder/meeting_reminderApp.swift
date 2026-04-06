@@ -44,7 +44,8 @@ final class AppState {
             let view = NotchWidgetView(
                 meetingTitle: event.title,
                 countdownText: monitor.countdownText,
-                state: monitor.state
+                state: monitor.state,
+                meetingLink: event.meetingLink
             )
             notchWindow.show(with: view)
         case .idle:
@@ -62,6 +63,22 @@ struct MeetingReminderApp: App {
     var body: some Scene {
         MenuBarExtra("Meeting Reminder", systemImage: "calendar.badge.clock", isInserted: .constant(true)) {
             if appState.authService.isSignedIn {
+                if let error = appState.calendarService?.lastFetchError {
+                    Text("Error: \(error)")
+                        .foregroundStyle(.red)
+                }
+                let eventCount = appState.calendarService?.events.count ?? 0
+                let hasToken = appState.authService.accessToken != nil
+                Text("\(eventCount) events | token: \(hasToken ? "yes" : "no")")
+                    .foregroundStyle(.secondary)
+                    .font(.caption)
+                if let debug = appState.calendarService?.debugInfo, !debug.isEmpty {
+                    Text(debug)
+                        .foregroundStyle(.secondary)
+                        .font(.caption2)
+                        .lineLimit(5)
+                }
+                Divider()
                 if let nextEvent = appState.monitor?.nextEvent {
                     Text("\(nextEvent.title)")
                         .font(.headline)

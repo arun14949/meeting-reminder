@@ -7,6 +7,7 @@ final class GoogleCalendarService {
 
     var events: [CalendarEvent] = []
     var lastFetchError: String?
+    var debugInfo: String = ""
 
     init(authService: GoogleAuthService) {
         self.authService = authService
@@ -37,17 +38,25 @@ final class GoogleCalendarService {
 
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
-            guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
-                lastFetchError = "API error"
+            let httpResponse = response as? HTTPURLResponse
+            let statusCode = httpResponse?.statusCode ?? 0
+            let rawBody = String(data: data.prefix(500), encoding: .utf8) ?? "N/A"
+            debugInfo = "HTTP \(statusCode): \(rawBody)"
+
+            guard statusCode == 200 else {
+                lastFetchError = "API error (HTTP \(statusCode))"
                 return
             }
             let decoded = try JSONDecoder().decode(GoogleEventsResponse.self, from: data)
-            events = (decoded.items ?? []).compactMap { $0.toCalendarEvent() }
-                .filter { $0.startTime > now }
-                .sorted { $0.startTime < $1.startTime }
+            let rawCount = decoded.items?.count ?? 0
+            let parsed = (decoded.items ?? []).compactMap { $0.toCalendarEvent() }
+            let filtered = parsed.filter { $0.startTime > now }
+            debugInfo += " | raw:\(rawCount) parsed:\(parsed.count) future:\(filtered.count)"
+            events = filtered.sorted { $0.startTime < $1.startTime }
             lastFetchError = nil
         } catch {
             lastFetchError = error.localizedDescription
+            debugInfo = "Exception: \(error)"
         }
     }
 }

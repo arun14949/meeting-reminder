@@ -4,6 +4,7 @@ struct NotchWidgetView: View {
     let meetingTitle: String
     let countdownText: String
     let state: MeetingState
+    let meetingLink: URL?
 
     var body: some View {
         HStack(spacing: 12) {
@@ -28,10 +29,27 @@ struct NotchWidgetView: View {
             }
 
             Spacer()
+
+            if let meetingLink {
+                Button(action: {
+                    NSWorkspace.shared.open(meetingLink)
+                }) {
+                    Text("Join")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(Color.green)
+                        )
+                }
+                .buttonStyle(.plain)
+            }
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 14)
-        .frame(width: 280, height: 70)
+        .frame(width: 320, height: 70)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(.ultraThinMaterial)

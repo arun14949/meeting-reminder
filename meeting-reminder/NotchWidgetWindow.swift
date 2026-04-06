@@ -11,16 +11,16 @@ final class NotchWidgetWindow {
         }
 
         let hostingView = NSHostingView(rootView: AnyView(content))
-        let widgetWidth: CGFloat = 280
+        let widgetWidth: CGFloat = 320
         let widgetHeight: CGFloat = 70
 
         let panel = NSPanel(
             contentRect: NSRect(x: 0, y: 0, width: widgetWidth, height: widgetHeight),
-            styleMask: [.borderless, .nonactivatingPanel, .hudWindow],
+            styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
         )
-        panel.level = .floating
+        panel.level = NSWindow.Level(Int(CGShieldingWindowLevel()))
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = true
@@ -64,14 +64,10 @@ final class NotchWidgetWindow {
     private func positionAtNotch(panel: NSPanel, width: CGFloat, height: CGFloat) {
         guard let screen = NSScreen.main else { return }
         let screenFrame = screen.frame
-        let visibleFrame = screen.visibleFrame
 
-        // Menu bar height
-        let menuBarHeight = screenFrame.maxY - visibleFrame.maxY
-
-        // Center horizontally, position just below menu bar
+        // Position at the very top of the screen, centered (over the notch area)
         let x = screenFrame.midX - width / 2
-        let y = screenFrame.maxY - menuBarHeight - height
+        let y = screenFrame.maxY - height
 
         panel.setFrame(NSRect(x: x, y: y, width: width, height: height), display: true)
     }
