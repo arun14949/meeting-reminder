@@ -58,7 +58,6 @@ struct GoogleEvent: Decodable {
 
     func toCalendarEvent() -> CalendarEvent? {
         guard let id,
-              let summary,
               let startDateTimeString = start?.dateTime,
               let endDateTimeString = end?.dateTime else {
             return nil
@@ -91,6 +90,6 @@ struct GoogleEvent: Decodable {
             return nil
         }()
 
-        return CalendarEvent(id: id, title: summary, startTime: startDate, endTime: endDate, meetingLink: link)
+        return CalendarEvent(id: id, title: summary ?? "(No title)", startTime: startDate, endTime: endDate, meetingLink: link)
     }
 }
