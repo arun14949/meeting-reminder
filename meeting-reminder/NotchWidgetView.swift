@@ -8,48 +8,61 @@ struct NotchWidgetView: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: "video.fill")
-                .font(.system(size: 13))
-                .foregroundStyle(accentColor)
+            // Left side: outside the notch area
+            HStack(spacing: 6) {
+                Image(systemName: "video.fill")
+                    .font(.system(size: 11))
+                    .foregroundStyle(accentColor)
 
-            Text(meetingTitle)
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(.white)
-                .lineLimit(1)
+                Text(meetingTitle)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .lineLimit(1)
+                    .frame(maxWidth: 120, alignment: .leading)
+            }
 
-            Text(countdownText)
-                .font(.system(size: 14, weight: .bold, design: .monospaced))
-                .foregroundStyle(accentColor)
-                .opacity(isPulsing ? 0.5 : 1.0)
-                .animation(
-                    isPulsing ? .easeInOut(duration: 0.8).repeatForever(autoreverses: true) : .default,
-                    value: isPulsing
-                )
+            Spacer(minLength: 4)
 
-            if let meetingLink {
-                Button(action: {
-                    NSWorkspace.shared.open(meetingLink)
-                }) {
-                    Text("Join")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(
-                            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                .fill(Color.green)
-                        )
+            // Notch gap — center area stays empty to respect the camera
+            // This is approximately where the notch hardware is
+
+            Spacer(minLength: 4)
+
+            // Right side: outside the notch area
+            HStack(spacing: 8) {
+                Text(countdownText)
+                    .font(.system(size: 13, weight: .bold, design: .monospaced))
+                    .foregroundStyle(accentColor)
+                    .opacity(isPulsing ? 0.5 : 1.0)
+                    .animation(
+                        isPulsing ? .easeInOut(duration: 0.8).repeatForever(autoreverses: true) : .default,
+                        value: isPulsing
+                    )
+
+                if let meetingLink {
+                    Button(action: {
+                        NSWorkspace.shared.open(meetingLink)
+                    }) {
+                        Text("Join")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(
+                                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                                    .fill(Color.green)
+                            )
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .frame(height: 50)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .frame(width: 380, height: 44)
         .background(
-            NotchShape()
+            ExpandedNotchShape()
                 .fill(.black)
-                .shadow(color: .black.opacity(0.3), radius: 8, y: 4)
         )
     }
 
@@ -69,31 +82,51 @@ struct NotchWidgetView: View {
     }
 }
 
-/// Shape that looks like an extension of the MacBook notch —
-/// flat top edge, rounded bottom corners
-struct NotchShape: Shape {
+/// Shape that mimics an expanded notch — wider than the real notch
+/// with the real notch's rounded bottom edges flowing into a wider pill shape
+struct ExpandedNotchShape: Shape {
     func path(in rect: CGRect) -> Path {
-        let radius: CGFloat = 14
+        let cornerRadius: CGFloat = 18
+
         var path = Path()
-        // Start at top-left
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
-        // Top edge (flat, connects to notch)
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-        // Right edge down to bottom-right corner
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - radius))
+
+        // Flat top edge (connects to the top of the screen / notch area)
+        path.move(to: CGPoint(x: rect.minX + cornerRadius, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX - cornerRadius, y: rect.minY))
+
+        // Top-right corner curving inward (like notch edges)
+        path.addQuadCurve(
+            to: CGPoint(x: rect.maxX, y: rect.minY + cornerRadius),
+            control: CGPoint(x: rect.maxX, y: rect.minY)
+        )
+
+        // Right edge
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - cornerRadius))
+
         // Bottom-right rounded corner
         path.addQuadCurve(
-            to: CGPoint(x: rect.maxX - radius, y: rect.maxY),
+            to: CGPoint(x: rect.maxX - cornerRadius, y: rect.maxY),
             control: CGPoint(x: rect.maxX, y: rect.maxY)
         )
+
         // Bottom edge
-        path.addLine(to: CGPoint(x: rect.minX + radius, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX + cornerRadius, y: rect.maxY))
+
         // Bottom-left rounded corner
         path.addQuadCurve(
-            to: CGPoint(x: rect.minX, y: rect.maxY - radius),
+            to: CGPoint(x: rect.minX, y: rect.maxY - cornerRadius),
             control: CGPoint(x: rect.minX, y: rect.maxY)
         )
-        // Left edge back to top
+
+        // Left edge
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + cornerRadius))
+
+        // Top-left corner curving inward
+        path.addQuadCurve(
+            to: CGPoint(x: rect.minX + cornerRadius, y: rect.minY),
+            control: CGPoint(x: rect.minX, y: rect.minY)
+        )
+
         path.closeSubpath()
         return path
     }
