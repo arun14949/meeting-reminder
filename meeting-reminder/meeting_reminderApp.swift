@@ -79,6 +79,11 @@ struct MeetingReminderApp: App {
                         UserDefaults.standard.set(newValue, forKey: "soundEnabled")
                     }
                 ))
+                Button("Refresh Now") {
+                    Task {
+                        await appState.calendarService?.fetchUpcomingEvents()
+                    }
+                }
                 Divider()
                 Button("Sign Out") {
                     appState.stopMonitoring()
