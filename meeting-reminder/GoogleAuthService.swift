@@ -17,8 +17,15 @@ final class GoogleAuthService: NSObject {
     private let keychainAccessTokenKey = "google_access_token"
     private let keychainExpiryKey = "google_token_expiry"
 
+    private var hasRestoredSession = false
+
     override init() {
         super.init()
+    }
+
+    func restoreSessionIfNeeded() {
+        guard !hasRestoredSession else { return }
+        hasRestoredSession = true
         if let refreshToken = KeychainHelper.loadString(key: keychainRefreshTokenKey) {
             isSignedIn = true
             if let accessToken = KeychainHelper.loadString(key: keychainAccessTokenKey),

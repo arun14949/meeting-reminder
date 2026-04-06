@@ -60,7 +60,7 @@ struct MeetingReminderApp: App {
     @State private var appState = AppState()
 
     var body: some Scene {
-        MenuBarExtra("Meeting Reminder", systemImage: "calendar.badge.clock") {
+        MenuBarExtra("Meeting Reminder", systemImage: "calendar.badge.clock", isInserted: .constant(true)) {
             if appState.authService.isSignedIn {
                 if let nextEvent = appState.monitor?.nextEvent {
                     Text("\(nextEvent.title)")
@@ -102,8 +102,12 @@ struct MeetingReminderApp: App {
     }
 
     init() {
-        if appState.authService.isSignedIn {
-            appState.startMonitoring()
+        let state = appState
+        DispatchQueue.main.async {
+            state.authService.restoreSessionIfNeeded()
+            if state.authService.isSignedIn {
+                state.startMonitoring()
+            }
         }
     }
 }
