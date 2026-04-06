@@ -4,15 +4,21 @@ import SwiftUI
 final class NotchWidgetWindow {
     private var panel: NSPanel?
 
+    // MacBook Pro notch dimensions (approximate)
+    private let notchWidth: CGFloat = 180
+    private let notchHeight: CGFloat = 32
+    private let menuBarHeight: CGFloat = 24
+
     func show(with content: some View) {
         if panel != nil {
             updateContent(with: content)
             return
         }
 
-        let hostingView = NSHostingView(rootView: AnyView(content))
         let widgetWidth: CGFloat = 320
-        let widgetHeight: CGFloat = 70
+        let widgetHeight: CGFloat = 50
+
+        let hostingView = NSHostingView(rootView: AnyView(content))
 
         let panel = NSPanel(
             contentRect: NSRect(x: 0, y: 0, width: widgetWidth, height: widgetHeight),
@@ -28,7 +34,7 @@ final class NotchWidgetWindow {
         panel.isMovableByWindowBackground = false
         panel.contentView = hostingView
 
-        positionAtNotch(panel: panel, width: widgetWidth, height: widgetHeight)
+        positionBelowNotch(panel: panel, width: widgetWidth, height: widgetHeight)
         panel.alphaValue = 0
         panel.orderFrontRegardless()
 
@@ -61,13 +67,13 @@ final class NotchWidgetWindow {
         panel != nil
     }
 
-    private func positionAtNotch(panel: NSPanel, width: CGFloat, height: CGFloat) {
+    private func positionBelowNotch(panel: NSPanel, width: CGFloat, height: CGFloat) {
         guard let screen = NSScreen.main else { return }
         let screenFrame = screen.frame
 
-        // Position at the very top of the screen, centered (over the notch area)
+        // Position just below the notch: top of screen minus notch height
         let x = screenFrame.midX - width / 2
-        let y = screenFrame.maxY - height
+        let y = screenFrame.maxY - notchHeight - height
 
         panel.setFrame(NSRect(x: x, y: y, width: width, height: height), display: true)
     }

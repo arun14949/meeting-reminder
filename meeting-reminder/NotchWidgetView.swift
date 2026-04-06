@@ -7,61 +7,49 @@ struct NotchWidgetView: View {
     let meetingLink: URL?
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
             Image(systemName: "video.fill")
-                .font(.system(size: 16))
+                .font(.system(size: 13))
                 .foregroundStyle(accentColor)
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text(meetingTitle)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
+            Text(meetingTitle)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(.white)
+                .lineLimit(1)
 
-                Text(countdownText)
-                    .font(.system(size: 20, weight: .bold, design: .monospaced))
-                    .foregroundStyle(accentColor)
-                    .opacity(isPulsing ? 0.5 : 1.0)
-                    .animation(
-                        isPulsing ? .easeInOut(duration: 0.8).repeatForever(autoreverses: true) : .default,
-                        value: isPulsing
-                    )
-            }
-
-            Spacer()
+            Text(countdownText)
+                .font(.system(size: 14, weight: .bold, design: .monospaced))
+                .foregroundStyle(accentColor)
+                .opacity(isPulsing ? 0.5 : 1.0)
+                .animation(
+                    isPulsing ? .easeInOut(duration: 0.8).repeatForever(autoreverses: true) : .default,
+                    value: isPulsing
+                )
 
             if let meetingLink {
                 Button(action: {
                     NSWorkspace.shared.open(meetingLink)
                 }) {
                     Text("Join")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(.white)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
                         .background(
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            RoundedRectangle(cornerRadius: 6, style: .continuous)
                                 .fill(Color.green)
                         )
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 14)
-        .frame(width: 320, height: 70)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .frame(height: 50)
         .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(.ultraThinMaterial)
-                .environment(\.colorScheme, .dark)
-        )
-        .clipShape(
-            UnevenRoundedRectangle(
-                topLeadingRadius: 0,
-                bottomLeadingRadius: 16,
-                bottomTrailingRadius: 16,
-                topTrailingRadius: 0
-            )
+            NotchShape()
+                .fill(.black)
+                .shadow(color: .black.opacity(0.3), radius: 8, y: 4)
         )
     }
 
@@ -78,5 +66,35 @@ struct NotchWidgetView: View {
     private var isPulsing: Bool {
         if case .imminent = state { return true }
         return false
+    }
+}
+
+/// Shape that looks like an extension of the MacBook notch —
+/// flat top edge, rounded bottom corners
+struct NotchShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let radius: CGFloat = 14
+        var path = Path()
+        // Start at top-left
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        // Top edge (flat, connects to notch)
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        // Right edge down to bottom-right corner
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - radius))
+        // Bottom-right rounded corner
+        path.addQuadCurve(
+            to: CGPoint(x: rect.maxX - radius, y: rect.maxY),
+            control: CGPoint(x: rect.maxX, y: rect.maxY)
+        )
+        // Bottom edge
+        path.addLine(to: CGPoint(x: rect.minX + radius, y: rect.maxY))
+        // Bottom-left rounded corner
+        path.addQuadCurve(
+            to: CGPoint(x: rect.minX, y: rect.maxY - radius),
+            control: CGPoint(x: rect.minX, y: rect.maxY)
+        )
+        // Left edge back to top
+        path.closeSubpath()
+        return path
     }
 }
