@@ -117,11 +117,11 @@ final class GoogleAuthService: NSObject {
 
         accessToken = newAccessToken
         let expiry = Date().timeIntervalSince1970 + expiresIn - 60
-        KeychainHelper.saveString(key: keychainAccessTokenKey, value: newAccessToken)
-        KeychainHelper.saveString(key: keychainExpiryKey, value: String(expiry))
+        _ = KeychainHelper.saveString(key: keychainAccessTokenKey, value: newAccessToken)
+        _ = KeychainHelper.saveString(key: keychainExpiryKey, value: String(expiry))
 
         if saveRefreshToken, let refreshToken = json["refresh_token"] as? String {
-            KeychainHelper.saveString(key: keychainRefreshTokenKey, value: refreshToken)
+            _ = KeychainHelper.saveString(key: keychainRefreshTokenKey, value: refreshToken)
         }
         isSignedIn = true
     }
