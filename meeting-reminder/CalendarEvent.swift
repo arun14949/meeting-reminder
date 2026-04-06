@@ -1,0 +1,74 @@
+import Foundation
+
+struct CalendarEvent: Identifiable, Equatable {
+    let id: String
+    let title: String
+    let startTime: Date
+    let endTime: Date
+
+    var timeUntilStart: TimeInterval {
+        startTime.timeIntervalSinceNow
+    }
+
+    var minutesUntilStart: Int {
+        Int(ceil(timeUntilStart / 60))
+    }
+}
+
+struct GoogleEventsResponse: Decodable {
+    let items: [GoogleEvent]?
+}
+
+struct GoogleEvent: Decodable {
+    let id: String?
+    let summary: String?
+    let start: GoogleEventDateTime?
+    let end: GoogleEventDateTime?
+    let status: String?
+    let attendees: [GoogleAttendee]?
+
+    struct GoogleEventDateTime: Decodable {
+        let dateTime: String?
+        let date: String?
+    }
+
+    struct GoogleAttendee: Decodable {
+        let email: String?
+        let responseStatus: String?
+        let `self`: Bool?
+
+        enum CodingKeys: String, CodingKey {
+            case email, responseStatus
+            case `self` = "self"
+        }
+    }
+
+    func toCalendarEvent() -> CalendarEvent? {
+        guard let id,
+              let summary,
+              let startDateTimeString = start?.dateTime,
+              let endDateTimeString = end?.dateTime else {
+            return nil
+        }
+
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime]
+
+        guard let startDate = formatter.date(from: startDateTimeString),
+              let endDate = formatter.date(from: endDateTimeString) else {
+            return nil
+        }
+
+        // Skip if user declined
+        if let attendees, let selfAttendee = attendees.first(where: { $0.`self` == true }) {
+            if selfAttendee.responseStatus == "declined" {
+                return nil
+            }
+        }
+
+        // Skip cancelled events
+        if status == "cancelled" { return nil }
+
+        return CalendarEvent(id: id, title: summary, startTime: startDate, endTime: endDate)
+    }
+}
