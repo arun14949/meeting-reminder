@@ -13,10 +13,23 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		72957F132F83A638007297C2 /* meeting-reminder */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				72957F252F83B000007297C2 /* Exceptions for "meeting-reminder" folder in "meeting-reminder" target */,
+			);
 			path = "meeting-reminder";
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		72957F252F83B000007297C2 /* Exceptions for "meeting-reminder" folder in "meeting-reminder" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 72957F102F83A638007297C2 /* meeting-reminder */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		72957F0E2F83A638007297C2 /* Frameworks */ = {
