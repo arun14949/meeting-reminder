@@ -63,7 +63,7 @@ struct NotchWidgetView: View {
                     text: meetingTitle,
                     font: .system(size: 12, weight: .medium),
                     color: .white.opacity(0.9),
-                    maxWidth: 130
+                    maxWidth: 200
                 )
             }
 
@@ -103,7 +103,7 @@ struct NotchWidgetView: View {
             }
         }
         .padding(.horizontal, 14)
-        .frame(width: 350, height: 44)
+        .frame(width: 460, height: 34)
         .background(
             UnevenRoundedRectangle(
                 topLeadingRadius: 0,

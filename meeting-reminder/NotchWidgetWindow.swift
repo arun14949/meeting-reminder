@@ -10,8 +10,8 @@ final class NotchWidgetWindow {
             return
         }
 
-        let widgetWidth: CGFloat = 350
-        let widgetHeight: CGFloat = 44
+        let widgetWidth: CGFloat = 460
+        let widgetHeight: CGFloat = 34
 
         let hostingView = NSHostingView(rootView: AnyView(content))
 
