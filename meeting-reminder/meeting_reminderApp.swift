@@ -24,6 +24,11 @@ final class AppState {
             SoundManager.playForSeconds(seconds: seconds)
         }
 
+        meetingMonitor.onMeetingStarted = { [weak self] _ in
+            guard let self, self.soundEnabled else { return }
+            SoundManager.playStarted()
+        }
+
         calendarService = calendar
         monitor = meetingMonitor
         meetingMonitor.start()

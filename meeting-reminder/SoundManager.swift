@@ -13,14 +13,13 @@ enum SoundManager {
     }
 
     static func playForSeconds(seconds: Int) {
-        switch seconds {
-        case 30:
+        if seconds > 0 {
             playSound(named: "Tink", times: 1)
-        case 1...10:
-            playSound(named: "Pop", times: 1)
-        default:
-            break
         }
+    }
+
+    static func playStarted() {
+        playSound(named: "Hero", times: 1)
     }
 
     private static func playSound(named name: String, times: Int) {

@@ -23,6 +23,7 @@ final class MeetingMonitor {
 
     var onThresholdCrossed: ((CalendarEvent, Int) -> Void)?
     var onSecondsTick: ((CalendarEvent, Int) -> Void)?
+    var onMeetingStarted: ((CalendarEvent) -> Void)?
 
     init(calendarService: GoogleCalendarService, authService: GoogleAuthService) {
         self.calendarService = calendarService
@@ -83,8 +84,12 @@ final class MeetingMonitor {
         let previousState = state
 
         if seconds <= 0 && seconds > -120 {
+            let wasStarted = if case .started = previousState { true } else { false }
             state = .started(event)
             countdownText = "Started"
+            if !wasStarted {
+                onMeetingStarted?(event)
+            }
         } else if seconds <= 0 {
             state = .idle
             countdownText = ""
@@ -94,7 +99,7 @@ final class MeetingMonitor {
             let secs = Int(seconds)
             countdownText = String(format: "0:%02d", secs)
             checkThreshold(event: event, minutes: 1)
-            if secs == 30 || (secs >= 1 && secs <= 10) {
+            if secs >= 1 {
                 onSecondsTick?(event, secs)
             }
         } else if minutes <= 5 {
