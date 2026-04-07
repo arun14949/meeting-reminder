@@ -99,7 +99,7 @@ final class MeetingMonitor {
             let secs = Int(seconds)
             countdownText = String(format: "0:%02d", secs)
             checkThreshold(event: event, minutes: 1)
-            if secs >= 1 {
+            if secs >= 1 && secs <= 10 {
                 onSecondsTick?(event, secs)
             }
         } else if minutes <= 5 {
