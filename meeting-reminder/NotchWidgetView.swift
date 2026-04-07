@@ -6,55 +6,41 @@ struct MarqueeText: View {
     let color: Color
     let maxWidth: CGFloat
 
-    @State private var textWidth: CGFloat = 0
     @State private var offset: CGFloat = 0
-    @State private var animating = false
+    @State private var textSize: CGSize = .zero
+
+    private var shouldScroll: Bool { textSize.width > maxWidth }
 
     var body: some View {
-        GeometryReader { geo in
-            let shouldScroll = textWidth > geo.size.width
-            HStack(spacing: 30) {
-                Text(text)
-                    .font(font)
-                    .foregroundStyle(color)
-                    .fixedSize()
-                    .background(GeometryReader { textGeo in
-                        Color.clear.onAppear {
-                            textWidth = textGeo.size.width
-                        }
-                    })
-                if shouldScroll {
-                    Text(text)
-                        .font(font)
-                        .foregroundStyle(color)
-                        .fixedSize()
+        let scrollDistance = textSize.width + 40
+
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
+            Canvas { context, size in
+                let resolved = context.resolve(
+                    Text(text).font(font).foregroundStyle(color)
+                )
+                let textW = resolved.measure(in: CGSize(width: .infinity, height: size.height)).width
+
+                if textW <= size.width {
+                    // Static — fits, draw once centered-left
+                    context.draw(resolved, at: CGPoint(x: 0, y: size.height / 2), anchor: .leading)
+                } else {
+                    // Scrolling — draw two copies
+                    let totalW = textW + 40
+                    let elapsed = timeline.date.timeIntervalSinceReferenceDate
+                    let speed: Double = 25
+                    let pause: Double = 2.0
+                    let cycleTime = totalW / speed + pause
+                    let t = elapsed.truncatingRemainder(dividingBy: cycleTime)
+                    let scrollT = max(0, t - pause)
+                    let x = -scrollT * speed
+
+                    context.draw(resolved, at: CGPoint(x: x, y: size.height / 2), anchor: .leading)
+                    context.draw(resolved, at: CGPoint(x: x + totalW, y: size.height / 2), anchor: .leading)
                 }
             }
-            .offset(x: shouldScroll ? offset : 0)
-            .onAppear {
-                if shouldScroll { startAnimation() }
-            }
-            .onChange(of: text) { _, _ in
-                offset = 0
-                animating = false
-                textWidth = 0
-            }
         }
-        .frame(width: maxWidth)
-        .clipped()
-    }
-
-    private func startAnimation() {
-        guard !animating else { return }
-        animating = true
-        let scrollDistance = textWidth + 30
-        withAnimation(
-            .linear(duration: Double(scrollDistance) / 30.0)
-            .delay(1.5)
-            .repeatForever(autoreverses: false)
-        ) {
-            offset = -scrollDistance
-        }
+        .frame(width: maxWidth, height: 16)
     }
 }
 
@@ -69,25 +55,24 @@ struct NotchWidgetView: View {
             // Left: icon + scrolling title
             HStack(spacing: 6) {
                 Image(systemName: "video.fill")
-                    .font(.system(size: 11))
+                    .font(.system(size: 12))
                     .foregroundStyle(accentColor)
                     .shadow(color: accentColor.opacity(0.6), radius: 4)
 
                 MarqueeText(
                     text: meetingTitle,
-                    font: .system(size: 11, weight: .medium),
+                    font: .system(size: 12, weight: .medium),
                     color: .white.opacity(0.9),
-                    maxWidth: 110
+                    maxWidth: 130
                 )
-                .frame(height: 16)
             }
 
-            Spacer(minLength: 4)
+            Spacer(minLength: 2)
 
             // Right: countdown + join
             HStack(spacing: 6) {
                 Text(countdownText)
-                    .font(.system(size: 13, weight: .bold, design: .monospaced))
+                    .font(.system(size: 14, weight: .bold, design: .monospaced))
                     .foregroundStyle(accentColor)
                     .shadow(color: accentColor.opacity(0.5), radius: isPulsing ? 6 : 0)
                     .opacity(isPulsing ? 0.5 : 1.0)
@@ -103,9 +88,9 @@ struct NotchWidgetView: View {
                         NSWorkspace.shared.open(meetingLink)
                     }) {
                         Text("Join")
-                            .font(.system(size: 9, weight: .bold))
+                            .font(.system(size: 10, weight: .bold))
                             .foregroundStyle(.white)
-                            .padding(.horizontal, 7)
+                            .padding(.horizontal, 8)
                             .padding(.vertical, 3)
                             .background(
                                 Capsule()
@@ -117,14 +102,13 @@ struct NotchWidgetView: View {
                 }
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 2)
-        .frame(width: 340, height: 38)
+        .padding(.horizontal, 14)
+        .frame(width: 350, height: 44)
         .background(
             UnevenRoundedRectangle(
                 topLeadingRadius: 0,
-                bottomLeadingRadius: 12,
-                bottomTrailingRadius: 12,
+                bottomLeadingRadius: 14,
+                bottomTrailingRadius: 14,
                 topTrailingRadius: 0
             )
             .fill(.black)
