@@ -104,11 +104,11 @@ final class MeetingMonitor {
             }
         } else if minutes <= 5 {
             state = .soon(event)
-            countdownText = "in \(Int(ceil(minutes))) min"
+            countdownText = "\(Int(ceil(minutes))) min"
             checkThreshold(event: event, minutes: 5)
         } else if minutes <= 15 {
             state = .approaching(event)
-            countdownText = "in \(Int(ceil(minutes))) min"
+            countdownText = "\(Int(ceil(minutes))) min"
         } else {
             state = .idle
             countdownText = ""

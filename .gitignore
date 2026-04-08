@@ -1,0 +1,17 @@
+# Xcode
+DerivedData/
+*.xcuserdata/
+xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# Build
+build/
+.build/
+
+# macOS
+.DS_Store
+*.swp
+*~
+
+# Secrets — never commit real credentials
+meeting-reminder/Config.plist

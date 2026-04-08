@@ -6,8 +6,8 @@ final class GoogleAuthService: NSObject {
     var isSignedIn: Bool = false
     private(set) var accessToken: String?
 
-    private let clientID = "REDACTED_CLIENT_ID"
-    private let clientSecret = "REDACTED_CLIENT_SECRET"
+    private let clientID: String
+    private let clientSecret: String
     private let redirectURI = "http://127.0.0.1"
     private let tokenEndpoint = "https://oauth2.googleapis.com/token"
     private let authEndpoint = "https://accounts.google.com/o/oauth2/v2/auth"
@@ -21,6 +21,15 @@ final class GoogleAuthService: NSObject {
     private var authSession: ASWebAuthenticationSession?
 
     override init() {
+        guard let url = Bundle.main.url(forResource: "Config", withExtension: "plist"),
+              let data = try? Data(contentsOf: url),
+              let config = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: String],
+              let id = config["GOOGLE_CLIENT_ID"],
+              let secret = config["GOOGLE_CLIENT_SECRET"] else {
+            fatalError("Missing Config.plist — copy Config.example.plist to Config.plist and add your Google OAuth credentials.")
+        }
+        self.clientID = id
+        self.clientSecret = secret
         super.init()
     }
 

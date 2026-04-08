@@ -5,9 +5,7 @@ final class AppState {
     var authService = GoogleAuthService()
     var calendarService: GoogleCalendarService?
     var monitor: MeetingMonitor?
-    let notchWindow = NotchWidgetWindow()
     var soundEnabled = UserDefaults.standard.object(forKey: "soundEnabled") as? Bool ?? true
-    private var widgetTimer: Timer?
 
     func startMonitoring() {
         guard monitor == nil else { return }
@@ -32,37 +30,12 @@ final class AppState {
         calendarService = calendar
         monitor = meetingMonitor
         meetingMonitor.start()
-
-        widgetTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
-            self?.updateNotchWidget()
-        }
     }
 
     func stopMonitoring() {
         monitor?.stop()
         monitor = nil
         calendarService = nil
-        widgetTimer?.invalidate()
-        widgetTimer = nil
-        notchWindow.hide()
-    }
-
-    private func updateNotchWidget() {
-        guard let monitor else { return }
-        switch monitor.state {
-        case .approaching(let event), .soon(let event), .imminent(let event), .started(let event):
-            let view = NotchWidgetView(
-                meetingTitle: event.title,
-                countdownText: monitor.countdownText,
-                state: monitor.state,
-                meetingLink: event.meetingLink
-            )
-            notchWindow.show(with: view)
-        case .idle:
-            if notchWindow.isVisible {
-                notchWindow.hide()
-            }
-        }
     }
 }
 
@@ -71,46 +44,30 @@ struct MeetingReminderApp: App {
     @State private var appState = AppState()
 
     var body: some Scene {
-        MenuBarExtra("Meeting Reminder", systemImage: "calendar.badge.clock", isInserted: .constant(true)) {
-            if appState.authService.isSignedIn {
-                Divider()
-                if let nextEvent = appState.monitor?.nextEvent {
-                    Text("\(nextEvent.title)")
-                        .font(.headline)
-                    Text(nextEvent.startTime, style: .time)
-                        .foregroundStyle(.secondary)
-                } else {
-                    Text("No upcoming meetings")
-                        .foregroundStyle(.secondary)
-                }
-                Divider()
-                Toggle("Sound Alerts", isOn: Binding(
+        MenuBarExtra {
+            MeetingPopoverView(
+                authService: appState.authService,
+                monitor: appState.monitor,
+                calendarService: appState.calendarService,
+                soundEnabled: Binding(
                     get: { appState.soundEnabled },
                     set: { newValue in
                         appState.soundEnabled = newValue
                         UserDefaults.standard.set(newValue, forKey: "soundEnabled")
                     }
-                ))
-                Button("Refresh Now") {
-                    Task {
-                        await appState.calendarService?.fetchUpcomingEvents()
-                    }
-                }
-                Divider()
-                Button("Sign Out") {
+                ),
+                onSignOut: {
                     appState.stopMonitoring()
                     appState.authService.signOut()
                 }
-            } else {
-                Button("Sign in with Google") {
-                    appState.authService.signIn()
-                }
-            }
-            Divider()
-            Button("Quit") {
-                NSApplication.shared.terminate(nil)
-            }
+            )
+        } label: {
+            MenuBarLabel(
+                state: appState.monitor?.state ?? .idle,
+                countdownText: appState.monitor?.countdownText ?? ""
+            )
         }
+        .menuBarExtraStyle(.window)
         .onChange(of: appState.authService.isSignedIn) { _, signedIn in
             if signedIn {
                 appState.startMonitoring()

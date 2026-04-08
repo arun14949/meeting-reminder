@@ -6,6 +6,7 @@ struct CalendarEvent: Identifiable, Equatable {
     let startTime: Date
     let endTime: Date
     let meetingLink: URL?
+    let calendarLink: URL?
 
     var timeUntilStart: TimeInterval {
         startTime.timeIntervalSinceNow
@@ -30,6 +31,7 @@ struct GoogleEvent: Decodable {
     let hangoutLink: String?
     let conferenceData: ConferenceData?
     let location: String?
+    let htmlLink: String?
 
     struct GoogleEventDateTime: Decodable {
         let dateTime: String?
@@ -90,6 +92,11 @@ struct GoogleEvent: Decodable {
             return nil
         }()
 
-        return CalendarEvent(id: id, title: summary ?? "(No title)", startTime: startDate, endTime: endDate, meetingLink: link)
+        let calendarLink: URL? = {
+            if let htmlLink, let url = URL(string: htmlLink) { return url }
+            return nil
+        }()
+
+        return CalendarEvent(id: id, title: summary ?? "(No title)", startTime: startDate, endTime: endDate, meetingLink: link, calendarLink: calendarLink)
     }
 }
